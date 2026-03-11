@@ -204,7 +204,7 @@ func (m ChatModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	}
 	return m, tea.Batch(tiCmd, vpCmd)
 }
-
+// TODO how can i make golang compiler require me to fill all field in a struct so i can add a field to a struct and error will pop where i need to add the field.
 /*
 NOTE:
 in the table that gonna save the msgs we need a colum that gonna have the msg in the print format

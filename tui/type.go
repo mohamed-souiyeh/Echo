@@ -8,7 +8,7 @@ import (
 )
 
 // chat types
-const msgTimeoutDuration = time.Millisecond * 5000
+const msgTimeoutDuration = time.Millisecond * 500
 
 type Window struct {
 	Width  int

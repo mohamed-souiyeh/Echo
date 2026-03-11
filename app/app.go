@@ -42,6 +42,9 @@ type App struct {
 	CentralHubReqChan chan workers.ClientHubReq
 
 	ComHub *workers.ComunicationHub
+
+	userRepo repo.UserRepository
+	msgsRepo repo.MessageRepository
 }
 
 func NewApp() *App {
@@ -73,6 +76,8 @@ func NewApp() *App {
 
 	app.ComHub = workers.NewComunicationHub(app.CentralHubReqChan)
 
+	app.dbSetup()
+
 	return app
 }
 
@@ -80,6 +85,8 @@ func NewApp() *App {
 func (a *App) LaunchWorkers() {
 	ctx := context.Background()
 	go a.ComHub.Run(ctx)
+	// go msgsWriterHub.Run(ctx)
+	// go msgsJanitor(ctx)
 }
 
 func (a *App) dbSetup() {
@@ -126,6 +133,8 @@ func (a *App) dbSetup() {
 	userRepo := repo.NewPostgresUserRepository(db)
 	echoDB.RunUserSeed(context.Background(), userRepo)
 
+	a.userRepo = userRepo
+	a.msgsRepo = repo.NewPostgresMessageRepository(db)
 	a.db = db
 }
 
@@ -133,9 +142,6 @@ func (a *App) dbSetup() {
 // gracefully after recieving interuption signal or crashing, what ever
 // the case it will help do the nassisay clean up.
 func (a *App) Start() {
-
-	a.dbSetup()
-
 	var err error
 	done := make(chan os.Signal, 1)
 	signal.Notify(done, os.Interrupt, syscall.SIGINT, syscall.SIGTERM)
@@ -151,6 +157,7 @@ func (a *App) Start() {
 	log.Info("Stopping SSH server")
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer func() { cancel() }()
+	
 	if err := a.Shutdown(ctx); err != nil {
 		log.Error("Could not stop server", "error", err)
 	}
@@ -168,7 +175,7 @@ func (a *App) echoMiddleware() wish.Middleware {
 			Height: pty.Window.Height,
 		}
 
-		m := tui.InitialRootModel(repo.NewPostgresUserRepository(a.db), a.CentralHubReqChan, win)
+		m := tui.InitialRootModel(a.userRepo, a.CentralHubReqChan, win)
 
 		return tea.NewProgram(m, append(bubbletea.MakeOptions(s), tea.WithAltScreen())...)
 	}

@@ -8,6 +8,13 @@ import (
 	"time"
 )
 
+type Message struct {
+	ID       int64     `json:"id"`
+	SenderID int32     `json:"sender_id"`
+	Content  string    `json:"content"`
+	SentAt   time.Time `json:"sent_at"`
+}
+
 type User struct {
 	ID        int32     `json:"id"`
 	Username  string    `json:"username"`

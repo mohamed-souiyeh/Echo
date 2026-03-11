@@ -13,9 +13,8 @@ Simple terminal chat application served via SSH (probably over engineered for it
 *   **Terminal UI:** Built using the lovely Bubble Tea framework.
 *   **(In Progress):** User Authentication (Signup/Login).
 *   **(Planned):**
-    *   Direct Messaging (DMs) / Rooms
+    *   a Lobby room Messaging
     *   Persistent Chat History (using SQLite)
-    *   User Search
     *   Real-time message broadcasting
 
 ## Tech Stack
