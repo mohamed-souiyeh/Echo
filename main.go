@@ -12,6 +12,7 @@ import (
 var banner string
 
 // test push
+// test push2
 func main() {
 	log.SetLevel(log.DebugLevel)
 
