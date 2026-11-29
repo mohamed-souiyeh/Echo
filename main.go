@@ -5,12 +5,11 @@ import (
 
 	_ "embed"
 
-	"github.com/charmbracelet/log"
+	"charm.land/log/v2"
 )
 
 //go:embed banner.txt
 var banner string
-
 
 func main() {
 	log.SetLevel(log.DebugLevel)

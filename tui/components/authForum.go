@@ -8,11 +8,11 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/charmbracelet/bubbles/key"
-	"github.com/charmbracelet/bubbles/spinner"
-	"github.com/charmbracelet/bubbles/textinput"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/key"
+	"charm.land/bubbles/v2/spinner"
+	"charm.land/bubbles/v2/textinput"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 )
 
 type AuthForumModel struct {
@@ -49,9 +49,8 @@ func InitialAuthForumModel() AuthForumModel {
 	for i := range m.inputs {
 		t = textinput.New()
 		t.Prompt = ""
-		t.Cursor.Style = styles.FocusedStyle
 		t.CharLimit = 20
-		t.Width = 20
+		t.SetWidth(20)
 
 		switch i {
 		case 0:
@@ -88,7 +87,6 @@ func (m AuthForumModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width   // Update the width
 		m.height = msg.Height // Update the height
-		return m, nil
 	case spinner.TickMsg:
 		if m.isLoading {
 			spinner, cmd := m.spinner.Update(msg)
@@ -116,8 +114,6 @@ func (m AuthForumModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.responseMsg = "See you soon ^_^ " + msg.Username
 		m.focusIndex = 0 // i know, i am assigning here just out of paranoia, maybe a bad reason but i will keep it for now.
 		cmd = m.inputs[m.focusIndex].Focus()
-		m.inputs[m.focusIndex].PromptStyle = styles.FocusedStyle
-		m.inputs[m.focusIndex].TextStyle = styles.FocusedStyle
 		return m, tea.Batch(textinput.Blink, cmd)
 	case tea.KeyMsg:
 		switch {
@@ -129,8 +125,6 @@ func (m AuthForumModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 			if m.focusIndex < m.inputsLen && m.focusIndex >= 0 {
 				m.inputs[m.focusIndex].Blur()
-				m.inputs[m.focusIndex].PromptStyle = styles.NoStyle
-				m.inputs[m.focusIndex].TextStyle = styles.NoStyle
 			}
 
 			if key.Matches(msg, keymaps.AuthKeyMaps.Up) {
@@ -148,8 +142,6 @@ func (m AuthForumModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			var cmd tea.Cmd
 			if m.focusIndex < m.inputsLen && m.focusIndex >= 0 {
 				cmd = m.inputs[m.focusIndex].Focus()
-				m.inputs[m.focusIndex].PromptStyle = styles.FocusedStyle
-				m.inputs[m.focusIndex].TextStyle = styles.FocusedStyle
 			}
 
 			return m, cmd
@@ -160,8 +152,6 @@ func (m AuthForumModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 			if m.focusIndex < m.inputsLen && m.focusIndex >= 0 {
 				m.inputs[m.focusIndex].Blur()
-				m.inputs[m.focusIndex].PromptStyle = styles.NoStyle
-				m.inputs[m.focusIndex].TextStyle = styles.NoStyle
 			}
 
 			m.focusIndex = m.inputsLen
@@ -195,7 +185,7 @@ func (m *AuthForumModel) updateInputs(msg tea.Msg) tea.Cmd {
 	return tea.Batch(cmds...)
 }
 
-func (m AuthForumModel) View() string {
+func (m AuthForumModel) View() tea.View {
 	var b strings.Builder
 
 	for i := 0; i < m.inputsLen; i++ {
@@ -227,5 +217,7 @@ func (m AuthForumModel) View() string {
 		spinner,
 	)
 
-	return forum
+	v := tea.NewView(forum)
+
+	return v
 }

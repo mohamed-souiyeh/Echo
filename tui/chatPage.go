@@ -13,13 +13,13 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/charmbracelet/bubbles/help"
-	"github.com/charmbracelet/bubbles/key"
-	"github.com/charmbracelet/bubbles/textarea"
-	"github.com/charmbracelet/bubbles/viewport"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
-	"github.com/charmbracelet/log"
+	"charm.land/bubbles/v2/help"
+	"charm.land/bubbles/v2/key"
+	"charm.land/bubbles/v2/textarea"
+	"charm.land/bubbles/v2/viewport"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
+	"charm.land/log/v2"
 )
 
 type ChatModel struct {
@@ -45,23 +45,18 @@ type ChatModel struct {
 	help         help.Model
 }
 
-func InitChatModel(hubReqChan chan workers.ClientHubReq, win Window) ChatModel {
+func InitChatModel(hubReqChan chan workers.ClientHubReq) ChatModel {
 	ta := textarea.New()
 
 	ta.Prompt = "┃ "
 	ta.Placeholder = keymaps.ChatKeyMaps.Submit.Help().Key + " to send a message..."
 	ta.ShowLineNumbers = false
-	ta.CharLimit = 42
+	ta.CharLimit = 442
 	ta.MaxHeight = 2
 	ta.SetHeight(2)
-	ta.SetWidth(win.Width)
-	ta.FocusedStyle.Prompt = styles.FocusedStyle
-	ta.FocusedStyle.CursorLine = lipgloss.NewStyle()
-	ta.BlurredStyle.Prompt = styles.BlurredStyle
-	ta.BlurredStyle.CursorLine = styles.BlurredStyle
 	ta.Focus()
 
-	vp := viewport.New(win.Width, win.Height)
+	vp := viewport.New()
 
 	vp.MouseWheelEnabled = true
 	vp.SetContent("Welcome to a new chat or the continuation of a forgotten one\n")
@@ -69,8 +64,6 @@ func InitChatModel(hubReqChan chan workers.ClientHubReq, win Window) ChatModel {
 	ctx, cancel := context.WithCancel(context.Background())
 
 	return ChatModel{
-		width:                   win.Width,
-		height:                  win.Height,
 		hubReqChan:              hubReqChan,
 		listningChan:            make(chan comunication.RoomMessage, 4096),
 		rooms:                   make(map[workers.RoomID]chan<- comunication.ClientMessage),
@@ -110,13 +103,13 @@ func (m ChatModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.width = msg.Width
 		m.height = msg.Height
 
-		m.help.Width = msg.Width
+		m.help.SetWidth(msg.Width)
 
-		m.msgsViewPort.Width = msg.Width
-		m.msgsViewPort.Height = msg.Height - m.textArea.Height() - lipgloss.Height(m.gap)
+		m.msgsViewPort.SetWidth(msg.Width)
+		m.msgsViewPort.SetHeight(msg.Height - m.textArea.Height() - lipgloss.Height(m.gap))
 		if len(m.msgs) > 0 {
 			// Wrap content before setting it.
-			m.msgsViewPort.SetContent(styles.ClientRenderer.NewStyle().Width(m.msgsViewPort.Width).Render(strings.Join(m.msgs, "\n")))
+			m.msgsViewPort.SetContent(lipgloss.NewStyle().Width(m.msgsViewPort.Width()).Render(strings.Join(m.msgs, "\n")))
 		}
 		m.msgsViewPort.GotoBottom()
 
@@ -157,7 +150,7 @@ func (m ChatModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case messages.ChatMsg:
 		m.msgs = append(m.msgs, styles.SenderStyle.Render(msg.SenderUsername+": ")+msg.Msg)
-		m.msgsViewPort.SetContent(styles.ClientRenderer.NewStyle().Width(m.msgsViewPort.Width).Render(strings.Join(m.msgs, "\n")))
+		m.msgsViewPort.SetContent(lipgloss.NewStyle().Width(m.msgsViewPort.Width()).Render(strings.Join(m.msgs, "\n")))
 		m.msgsViewPort.GotoBottom()
 		return m, tea.Batch(tiCmd, vpCmd, commands.ChatMsgsListenerCmd(m.generalRessourcesCtx, m.listningChan, m.CurrentUser.ID))
 	case tea.KeyMsg:
@@ -178,7 +171,7 @@ func (m ChatModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 		case key.Matches(msg, keymaps.ChatKeyMaps.Submit):
 			textMsg := strings.TrimSpace(m.textArea.Value())
-			if !m.canSend || textMsg == ""{
+			if !m.canSend || textMsg == "" {
 				return m, tea.Batch(tiCmd, vpCmd)
 			}
 			clientID := m.CurrentUser.ID
@@ -204,6 +197,7 @@ func (m ChatModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	}
 	return m, tea.Batch(tiCmd, vpCmd)
 }
+
 // TODO how can i make golang compiler require me to fill all field in a struct so i can add a field to a struct and error will pop where i need to add the field.
 /*
 NOTE:
@@ -215,15 +209,17 @@ which gonna make things not stable.
 
 */
 
-func (m ChatModel) View() string {
+func (m ChatModel) View() tea.View {
 	help := m.help.View(keymaps.ChatKeyMaps)
 
 	body := lipgloss.JoinVertical(lipgloss.Center, m.msgsViewPort.View(), m.gap, m.textArea.View())
 
-	return lipgloss.JoinVertical(
+	v := tea.NewView(lipgloss.JoinVertical(
 		lipgloss.Center,
 		fmt.Sprintf("chat current user is => %s", m.CurrentUser.Username),
 		body,
 		help,
-	)
+	))
+
+	return v
 }

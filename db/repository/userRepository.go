@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	sqlc "echo/db/sqlc_generated"
 
-	"github.com/charmbracelet/log"
+	"charm.land/log/v2"
 )
 
 type UserRepository interface {

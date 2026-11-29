@@ -5,7 +5,7 @@ import (
 	"echo/tui/messages"
 	msgs "echo/tui/messages"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 )
 
 func SignUpAttemptCmd(username string, passwords []string) tea.Cmd {

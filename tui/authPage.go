@@ -5,10 +5,10 @@ import (
 	"echo/tui/keymaps"
 	"echo/tui/styles"
 
-	"github.com/charmbracelet/bubbles/help"
-	"github.com/charmbracelet/bubbles/key"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/help"
+	"charm.land/bubbles/v2/key"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 )
 
 type AuthModel struct {
@@ -18,11 +18,9 @@ type AuthModel struct {
 	help      help.Model
 }
 
-func InitialAuthModel(win Window) AuthModel {
+func InitialAuthModel() AuthModel {
 
 	m := AuthModel{
-		width:     win.Width,
-		height:    win.Height,
 		authForum: comps.InitialAuthForumModel(),
 		help:      help.New(),
 	}
@@ -41,7 +39,7 @@ func (m AuthModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
-		m.help.Width = msg.Width
+		m.help.SetWidth(msg.Width)
 	case tea.KeyMsg:
 		switch {
 		case key.Matches(msg, keymaps.AuthKeyMaps.Help):
@@ -57,7 +55,7 @@ func (m AuthModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 // Assuming 'styles' is the package name from the theme files
-func (m AuthModel) View() string {
+func (m AuthModel) View() tea.View {
 	// build your auth page body as before
 	header := lipgloss.JoinVertical(
 		lipgloss.Center,
@@ -66,7 +64,7 @@ func (m AuthModel) View() string {
 		styles.Subtitle.Render(m.authForum.AuthMode.String()+"\n"),
 	)
 
-	forum := m.authForum.View()
+	forum := m.authForum.View().Content
 
 	help := m.help.View(keymaps.AuthKeyMaps)
 
@@ -83,13 +81,14 @@ func (m AuthModel) View() string {
 		help,
 	)
 
-	// Use lipgloss.Place WITHOUT the background color option
-	return styles.ClientRenderer.Place(
+	v := tea.NewView(lipgloss.Place(
 		m.width,
 		m.height,
 		lipgloss.Center,
 		lipgloss.Center,
 		body,
-		// lipgloss.WithWhitespaceForeground(styles.ColorBg), // REMOVED
-	)
+	))
+
+	// Use lipgloss.Place WITHOUT the background color option
+	return v
 }

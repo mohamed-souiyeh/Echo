@@ -6,7 +6,7 @@ import (
 	"echo/workers"
 	"echo/workers/comunication"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 )
 
 func ChatMsgsListenerCmd(ctx context.Context, listeningChan <-chan comunication.RoomMessage, clientId int32) tea.Cmd {
@@ -49,7 +49,7 @@ func LeaveLobbyChatRoomCmd(hubReqChan chan<- workers.ClientHubReq, req workers.C
 	return func() tea.Msg {
 		hubReqChan <- req
 		res := <-req.ResponseChanne
-		
+
 		if res.Code == workers.AllGood {
 			return messages.JoinedChatRoomsMsg{
 				Msg:      res.Msg,

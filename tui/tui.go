@@ -8,8 +8,8 @@ import (
 	"echo/workers"
 	"fmt"
 
-	"github.com/charmbracelet/bubbles/key"
-	tea "github.com/charmbracelet/bubbletea"
+	"charm.land/bubbles/v2/key"
+	tea "charm.land/bubbletea/v2"
 )
 
 type RootModel struct {
@@ -21,11 +21,11 @@ type RootModel struct {
 	quiting         bool
 }
 
-func InitialRootModel(userRepo db.UserRepository, hubReqChan chan workers.ClientHubReq, win Window) RootModel {
+func InitialRootModel(userRepo db.UserRepository, hubReqChan chan workers.ClientHubReq) RootModel {
 	return RootModel{
 		activeRoute:     Auth,
 		currentMode:     Nav,
-		Routes:          []tea.Model{InitialAuthModel(win), InitChatModel(hubReqChan, win)},
+		Routes:          []tea.Model{InitialAuthModel(), InitChatModel(hubReqChan)},
 		isAuthenticated: false,
 		userService:     services.NewUserService(userRepo),
 		quiting:         false,
@@ -37,6 +37,8 @@ func (m RootModel) Init() tea.Cmd {
 	for _, route := range m.Routes {
 		cmds = append(cmds, route.Init())
 	}
+
+	cmds = append(cmds, tea.RequestWindowSize)
 	return tea.Batch(cmds...)
 }
 
@@ -112,13 +114,13 @@ func (m RootModel) signUp(username string, passwords []string) tea.Cmd {
 		}
 		if passwords[0] != passwords[1] {
 			return messages.AuthFailedMsg{
-				Reason:      "Passwords dont match, use your finges properly",
+				Reason:      "Passwords dont match, use your fingers properly",
 				DebugReason: "password too short",
 			}
 		}
-		if len(passwords[0]) < 6 {
+		if len(passwords[0]) < 7 {
 			return messages.AuthFailedMsg{
-				Reason:      "Size does matter in passwords, it need to be at least 13 characters long",
+				Reason:      "Size does matter in passwords, it need to be at least 7 characters long",
 				DebugReason: "passwords dont match",
 			}
 		}
@@ -132,7 +134,7 @@ func (m RootModel) signIn(username, password string) tea.Cmd {
 
 		if len(username) < 1 || len(password) < 1 {
 			return messages.AuthFailedMsg{
-				Reason: "You aren't expecting to get access without crediantials, are u?",
+				Reason: "You aren't expecting to get access without credentials, are u?",
 			}
 		}
 
@@ -140,13 +142,18 @@ func (m RootModel) signIn(username, password string) tea.Cmd {
 	}
 }
 
-func (m RootModel) View() string {
+func (m RootModel) View() tea.View {
 	if m.quiting {
-		return "byeee!\n"
+		return tea.NewView("byeee!\n")
 	}
 	debug.print(func() {
 		fmt.Println("current view:", "'", m.Routes[m.activeRoute].View(), "'")
 		fmt.Println("\nactive route: ", m.activeRoute)
 	})
-	return m.Routes[m.activeRoute].View()
+	v := m.Routes[m.activeRoute].View()
+
+	v.AltScreen = true
+	v.ReportFocus = true
+	v.WindowTitle = "Echo chat"
+	return v
 }

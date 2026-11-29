@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"echo/tui"
-	"echo/tui/styles"
 	"echo/workers"
 	"errors"
 	"fmt"
@@ -17,16 +16,15 @@ import (
 	echoDB "echo/db"
 	repo "echo/db/repository"
 
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/log"
-	"github.com/charmbracelet/ssh"
-	"github.com/charmbracelet/wish"
-	"github.com/charmbracelet/wish/activeterm"
-	"github.com/charmbracelet/wish/bubbletea"
-	"github.com/charmbracelet/wish/logging"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/log/v2"
+	"charm.land/ssh"
+	"charm.land/wish/v2"
+	"charm.land/wish/v2/activeterm"
+	"charm.land/wish/v2/bubbletea"
+	"charm.land/wish/v2/logging"
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/joho/godotenv"
-	"github.com/muesli/termenv"
 )
 
 const (
@@ -65,7 +63,7 @@ func NewApp() *App {
 		),
 	)
 	if err != nil {
-		log.Error("Could not start server", "error", err)
+		log.Error("Could not creat the server", "error", err)
 	}
 
 	app.Server = s
@@ -81,7 +79,10 @@ func NewApp() *App {
 	return app
 }
 
-// TODO: the context here need to be handeled in a better way, meaning that the context need to be actually linked with the server and used how i should be, a way for the go routine to know that the party is over and exit accordingly.
+/*
+		TODO: the context here need to be handled in a better way, meaning that the context need to be actually linked
+	 	with the server and used how i should be, a way for the go routine to know that the party is over and exit accordingly.
+*/
 func (a *App) LaunchWorkers() {
 	ctx := context.Background()
 	go a.ComHub.Run(ctx)
@@ -124,6 +125,7 @@ func (a *App) dbSetup() {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	if err := db.PingContext(ctx); err != nil {
+		_ = db.Close()
 		log.Fatalf("❌ Failed to ping PostgreSQL database: %v", err)
 	}
 	log.Info("✅ PostgreSQL Database connection successful.")
@@ -131,7 +133,7 @@ func (a *App) dbSetup() {
 	echoDB.RunMigration(db)
 
 	userRepo := repo.NewPostgresUserRepository(db)
-	echoDB.RunUserSeed(context.Background(), userRepo)
+	echoDB.RunUserSeed(context.Background(), userRepo) // seeding the database for testing
 
 	a.userRepo = userRepo
 	a.msgsRepo = repo.NewPostgresMessageRepository(db)
@@ -140,14 +142,13 @@ func (a *App) dbSetup() {
 
 // this function is responsible of starting and handling shutting down the server
 // gracefully after recieving interuption signal or crashing, what ever
-// the case it will help do the nassisay clean up.
+// the case it will help do the needed clean up.
 func (a *App) Start() {
-	var err error
 	done := make(chan os.Signal, 1)
 	signal.Notify(done, os.Interrupt, syscall.SIGINT, syscall.SIGTERM)
 	log.Info("Starting SSH server", "host", host, "port", port)
 	go func() {
-		if err = a.ListenAndServe(); err != nil && !errors.Is(err, ssh.ErrServerClosed) {
+		if err := a.ListenAndServe(); err != nil && !errors.Is(err, ssh.ErrServerClosed) {
 			log.Error("Could not start server", "error", err)
 			done <- nil
 		}
@@ -155,30 +156,28 @@ func (a *App) Start() {
 
 	<-done
 	log.Info("Stopping SSH server")
+
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer func() { cancel() }()
-	
+
 	if err := a.Shutdown(ctx); err != nil {
 		log.Error("Could not stop server", "error", err)
+	}
+	if err := a.db.Close(); err != nil {
+		log.Error("Could not close database", "error", err)
 	}
 }
 
 func (a *App) echoMiddleware() wish.Middleware {
 
 	teaHandler := func(s ssh.Session) *tea.Program {
-		styles.ClientRenderer = bubbletea.MakeRenderer(s)
 
-		pty, _, _ := s.Pty()
+		//pty, _, _ := s.Pty()
 
-		win := tui.Window{
-			Width: pty.Window.Width,
-			Height: pty.Window.Height,
-		}
+		m := tui.InitialRootModel(a.userRepo, a.CentralHubReqChan)
 
-		m := tui.InitialRootModel(a.userRepo, a.CentralHubReqChan, win)
-
-		return tea.NewProgram(m, append(bubbletea.MakeOptions(s), tea.WithAltScreen())...)
+		return tea.NewProgram(m, bubbletea.MakeOptions(s)...)
 	}
 
-	return bubbletea.MiddlewareWithProgramHandler(teaHandler, termenv.ANSI256)
+	return bubbletea.MiddlewareWithProgramHandler(teaHandler)
 }

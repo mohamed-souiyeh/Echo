@@ -7,7 +7,7 @@ import (
 	"runtime/debug"
 	"time"
 
-	"github.com/charmbracelet/log"
+	"charm.land/log/v2"
 )
 
 type ComunicationHub struct {
@@ -23,7 +23,8 @@ func NewComunicationHub(clientReqChan <-chan ClientHubReq) *ComunicationHub {
 	}
 }
 
-// TODO make the hub more resilient (by handling errors well like rooms not found in the map or errors in sending or recieving from a channel) then implement the actual request response structure
+// TODO make the hub more resilient (by handling errors well like rooms not found in the map or errors in sending or \
+// recieving from a channel) then implement the actual request response structure
 func (hub *ComunicationHub) Run(ctx context.Context) {
 	defer func() {
 		if r := recover(); r != nil {
@@ -137,15 +138,15 @@ func (hub *ComunicationHub) createRoom(ctx context.Context, ID RoomID) error {
 						err:      nil,
 					}
 					request.ResponseChan <- response
-					} else if ok && request.Type == LEAVE {
-						delete(clients, request.ClientId)
-						response := HubRoomRes{
-							Code:     AllGood,
-							roomChan: nil,
-							Msg:      "see you soon ^^",
-							err:      nil,
-						}
-						request.ResponseChan <- response
+				} else if ok && request.Type == LEAVE {
+					delete(clients, request.ClientId)
+					response := HubRoomRes{
+						Code:     AllGood,
+						roomChan: nil,
+						Msg:      "see you soon ^^",
+						err:      nil,
+					}
+					request.ResponseChan <- response
 				}
 			case msg, ok := <-msgsChannel:
 				if ok {

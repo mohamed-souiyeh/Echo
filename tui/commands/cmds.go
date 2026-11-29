@@ -4,16 +4,15 @@ import (
 	"context"
 	"time"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 )
 
-
-func SetTimeoutCmd(time time.Duration, msg interface{}) tea.Cmd{
+func SetTimeoutCmd(time time.Duration, msg interface{}) tea.Cmd {
 	ctx, _ := context.WithTimeout(context.Background(), time)
 
 	return func() tea.Msg {
 
-		<- ctx.Done()
+		<-ctx.Done()
 		if ctx.Err() == context.DeadlineExceeded {
 			return msg
 		}

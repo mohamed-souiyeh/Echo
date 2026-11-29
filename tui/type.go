@@ -3,8 +3,6 @@ package tui
 import (
 	"fmt"
 	"time"
-
-	"github.com/charmbracelet/lipgloss"
 )
 
 // chat types
@@ -14,8 +12,6 @@ type Window struct {
 	Width  int
 	Height int
 }
-
-type Renderer = lipgloss.Renderer
 
 type mode int
 
