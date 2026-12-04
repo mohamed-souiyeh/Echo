@@ -16,7 +16,7 @@ jobs:
       - name: Log in to Forgejo Container Registry
         uses: docker/login-action@v3
         with:
-          registry: git.myth-vimba.ts.net
+          registry: ${{ secrets.REGISTRY_URL }}
           username: ${{ github.actor }}
           password: ${{ secrets.REGISTRY_TOKEN }}
 
