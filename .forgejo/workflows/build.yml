@@ -3,7 +3,7 @@ name: Build and Push Echo's Container Image
 on:
   push:
     branches:
-      - Dev
+      - dev
   workflow_dispatch:
 
 jobs:
