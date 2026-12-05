@@ -3,7 +3,8 @@ name: Build and Push Echo's Container Image
 on:
   push:
     branches:
-      - Dev
+      - dev
+      - master
   workflow_dispatch:
 
 jobs:
@@ -28,5 +29,5 @@ jobs:
           push: true
           provenance: false
           tags: |
-            git.myth-vimba.ts.net/${{ github.repository }}:dev
+            git.myth-vimba.ts.net/${{ github.repository }}:${{ github.ref_name }}
             git.myth-vimba.ts.net/${{ github.repository }}:${{ github.sha }}

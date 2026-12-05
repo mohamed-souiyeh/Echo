@@ -48,10 +48,9 @@ type App struct {
 func NewApp() *App {
 	err := godotenv.Load()
 
-	if err != nil {
-		log.Fatal("Error loading .env file, relying on environment variables", "error", err)
-	}
-
+	//if err != nil {
+	//	log.Fatal("Error loading .env file, relying on environment variables", "error", err)
+	//}
 	app := new(App)
 	s, err := wish.NewServer(
 		wish.WithAddress(net.JoinHostPort(host, port)),

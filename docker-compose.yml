@@ -1,7 +1,8 @@
 services:
   postgres:
     image: postgres:16 # Use a specific, recent version of the official image
-    container_name: echo-postgres-dev # A specific name for the container
+    container_name: postgres # A specific name for the container
+    hostname: postgres
     env_file:
       - .env.db # Load database credentials from this file
     ports:
