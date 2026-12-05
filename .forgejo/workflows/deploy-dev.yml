@@ -1,0 +1,21 @@
+name: Build and Deploy Echo (dev)
+
+on:
+  push:
+    branches:
+      - dev
+  workflow_dispatch:
+
+jobs:
+  build:
+    uses: ./.forgejo/workflows/reusable-build.yml
+    with:
+      image_name: mohamed/echo
+    secrets: inherit
+
+  deploy:
+    needs: build
+    runs-on: docker
+    steps:
+      - name: Verify built image reference
+        run: echo "Ready to deploy ${{ needs.build.outputs.image_uri }} to Stagging server"
