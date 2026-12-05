@@ -7,10 +7,6 @@ on:
         description: "Lowercase owner/repo path in Forgejo Container Registry"
         required: true
         type: string
-    secrets:
-      REGISTRY_TOKEN:
-        description: "Forgejo PAT with package write permission"
-        required: true
     outputs:
       image_uri:
         description: "Full registry image URI with branch tag"

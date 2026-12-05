@@ -11,7 +11,6 @@ jobs:
     uses: ./.forgejo/workflows/reusable-build.yml
     with:
       image_name: mohamed/echo
-    secrets: inherit
 
   deploy:
     needs: build
