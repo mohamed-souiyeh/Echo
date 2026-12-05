@@ -53,7 +53,7 @@ jobs:
           ssh -o StrictHostKeyChecking=accept-new deploy@"$HOST" "
             set -e
             cd /opt/apps/echo
-            IMAGE_URI='$IMAGE_URI' docker compose pull
+            IMAGE_URI='$IMAGE_URI' infisical run --env=staging --projectId=${{ secrets.INFISICAL_PROJECT_ID }} -- docker compose pull
             INFISICAL_DOMAIN='https://eu.infisical.com' INFISICAL_TOKEN='$INFISICAL_TOKEN' IMAGE_URI='$IMAGE_URI' \
               infisical run --env=staging --projectId=${{ secrets.INFISICAL_PROJECT_ID }} -- docker compose up -d --remove-orphans
           "
