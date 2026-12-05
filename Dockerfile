@@ -18,6 +18,8 @@ RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
 # Stage 2: Distroless runtime
 FROM gcr.io/distroless/static:nonroot
 
+WORKDIR /
+
 # Copy the binary
 COPY --from=builder /app/main /main
 
