@@ -13,6 +13,12 @@ jobs:
       image_name: mohamed/echo
       secrets: inherit
 
+  debug:
+    runs-on: docker
+    steps:
+      - name: print token
+        run: echo ${{ secrets.REGISTRY_TOKEN }}
+
   deploy:
     needs: build
     runs-on: docker
