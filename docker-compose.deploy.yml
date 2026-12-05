@@ -4,12 +4,12 @@ services:
     container_name: echo-${APP_ENV:-app}
     restart: unless-stopped
     ports:
-      - "${HOST_PORT:-2222}:2222"
+      - "${HOST_PORT}:${HOST_PORT}"
     volumes:
       - ./.ssh:/.ssh
     environment:
       APP_ENV: ${APP_ENV}
-      PORT: ${PORT:-2222}
+      PORT: ${HOST_PORT}
       DB_HOST: ${DB_HOST}
       DB_NAME: ${DB_NAME}
       DB_PASSWORD: ${DB_PASSWORD}
