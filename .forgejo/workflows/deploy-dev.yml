@@ -45,6 +45,9 @@ jobs:
           printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           
+          pwd
+          ls
+          
           scp -o StrictHostKeyChecking=accept-new docker-compose.deploy.yml deploy@"$HOST":/opt/apps/echo/docker-compose.yml
           
           ssh -o StrictHostKeyChecking=accept-new deploy@"$HOST" "
